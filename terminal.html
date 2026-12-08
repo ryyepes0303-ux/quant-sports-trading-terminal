@@ -1,1082 +1,1557 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MST // Quantitative Sports Trading & Odds Terminal</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            obsidian: '#070b12',
-            panel: '#0d131f',
-            surface: '#131c2e',
-            borderline: '#1e293b',
-          }
-        }
-      }
-    }
-  </script>
+  <title>MST // Quantitative Sports Trading Terminal</title>
   <style>
+    :root {
+      --bg-0: #070b14;
+      --bg-1: #0c1220;
+      --bg-2: #11192b;
+      --bg-3: #17223a;
+      --border: #1e2d4a;
+      --border-hi: #2b4168;
+      --text-0: #eef4ff;
+      --text-1: #a4b5d1;
+      --text-2: #64789a;
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --green: #10b981;
+      --green-bright: #34d399;
+      --green-dim: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.15);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.15);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: #070b12;
-      color: #e2e8f0;
-      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      background: var(--bg-0);
+      color: var(--text-0);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.4;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--bg-1);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .topbar-left, .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
-    ::-webkit-scrollbar-track {
-      background: #070b12;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hi);
+      background: var(--bg-2);
+      font-family: var(--mono);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-size: 12px;
+      color: var(--text-0);
     }
-    ::-webkit-scrollbar-thumb {
-      background: #1e293b;
-      border-radius: 3px;
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334155;
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-1);
+      white-space: nowrap;
     }
-    @keyframes flashGreen {
-      0% { background-color: rgba(16, 185, 129, 0.35); }
-      100% { background-color: transparent; }
+    .pill.ws-ok {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: var(--green-dim);
+      color: var(--green-bright);
     }
-    @keyframes flashRed {
-      0% { background-color: rgba(244, 63, 94, 0.35); }
-      100% { background-color: transparent; }
+    .pill.ws-warn {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: var(--amber-dim);
+      color: var(--amber);
     }
-    .tick-up {
-      animation: flashGreen 0.9s ease-out;
+    .pill.ws-err {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: var(--red-dim);
+      color: #fca5a5;
     }
-    .tick-down {
-      animation: flashRed 0.9s ease-out;
+    .pill.credits-live {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: var(--cyan-dim);
+      color: var(--cyan);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .pulse {
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* CONTROLS */
+    .ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-2);
+    }
+    .ctrl-group input, .ctrl-group select {
+      background: transparent;
+      border: none;
+      color: var(--text-0);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      outline: none;
+    }
+    .ctrl-group select option {
+      background: var(--bg-1);
+      color: var(--text-0);
+    }
+    .ctrl-group input[type="number"] {
+      width: 68px;
+      color: var(--green-bright);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hi);
+      background: var(--bg-2);
+      color: var(--text-0);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-3); border-color: var(--cyan); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sync {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(16, 185, 129, 0.2));
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #e0f2fe;
+    }
+    .btn-sync:hover {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.35), rgba(16, 185, 129, 0.32));
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+    .btn-ticks-on {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: var(--green-dim);
+      color: var(--green-bright);
+    }
+    .btn-ticks-off {
+      border-color: var(--border);
+      color: var(--text-2);
+    }
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg-2);
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      padding: 5px 9px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--bg-3);
+      color: var(--cyan);
+    }
+    .spin {
+      display: inline-block;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* LAYOUT */
+    .container {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 12px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* KPI STRIP */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--text-2);
+      text-transform: uppercase;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-0);
+    }
+    .kpi-val.cyan { color: var(--cyan); }
+    .kpi-val.green { color: var(--green-bright); }
+    .kpi-val.amber { color: var(--amber); }
+
+    /* MAIN GRID */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(350px, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    /* FILTER BAR */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(17, 25, 43, 0.55);
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .f-pill {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text-1);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .f-pill.active {
+      border-color: var(--cyan);
+      background: var(--cyan-dim);
+      color: var(--cyan);
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border-hi);
+      background: var(--bg-2);
+      color: var(--cyan);
+    }
+    .tag.live {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: var(--green-dim);
+      color: var(--green-bright);
+    }
+
+    /* ODDS TABLE */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th {
+      text-align: left;
+      padding: 9px 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-1);
+      white-space: nowrap;
+    }
+    th.num, td.num { text-align: right; }
+    td {
+      padding: 11px 10px;
+      border-bottom: 1px solid rgba(30, 45, 74, 0.65);
+      vertical-align: middle;
+    }
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    tbody tr:hover { background: rgba(23, 34, 58, 0.65); }
+    tbody tr.selected {
+      background: rgba(56, 189, 248, 0.09);
+      box-shadow: inset 3px 0 0 var(--cyan);
+    }
+    .sport-chip {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: var(--bg-3);
+      border: 1px solid var(--border-hi);
+      color: var(--text-1);
+      margin-right: 6px;
+    }
+    .ev-title { font-weight: 700; color: var(--text-0); font-size: 12.5px; }
+    .ev-sub { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+    .mono-main { font-family: var(--mono); font-weight: 700; font-size: 13px; }
+    .mono-sub { font-family: var(--mono); font-size: 10.5px; color: var(--text-2); margin-top: 2px; }
+    .fair-col { color: var(--cyan); }
+    .target-col { color: var(--amber); }
+    .edge-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 11.5px;
+      min-width: 68px;
+      text-align: center;
+    }
+    .edge-pos {
+      background: var(--green-dim);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: var(--green-bright);
+    }
+    .edge-mid {
+      background: var(--amber-dim);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--amber);
+    }
+    .edge-neg {
+      background: var(--red-dim);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #f87171;
+    }
+    .stake-val {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--green-bright);
+    }
+
+    /* RIGHT INSPECTOR */
+    .inspector-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .ins-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+    }
+    .ins-league {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .ins-time { color: var(--amber); }
+    .ins-match { font-size: 16px; font-weight: 700; margin-top: 4px; }
+    .ins-canon { font-family: var(--mono); font-size: 10.5px; color: var(--text-2); margin-top: 2px; word-break: break-all; }
+
+    .sub-card {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+    }
+    .sub-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-2);
+      margin-bottom: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .prob-row {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      margin-bottom: 6px;
+      overflow: hidden;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .prob-row:last-child { margin-bottom: 0; }
+    .prob-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: rgba(56, 189, 248, 0.14);
+      pointer-events: none;
+    }
+    .prob-row.active-side { border-color: var(--cyan); }
+    .prob-row > span { position: relative; z-index: 1; }
+
+    .chart-box {
+      width: 100%;
+      height: 82px;
+      margin: 4px 0 8px;
+    }
+    .note-text {
+      font-size: 11.5px;
+      color: var(--text-1);
+      line-height: 1.45;
+    }
+
+    /* TICKET */
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .t-box {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .t-lbl { font-family: var(--mono); font-size: 9.5px; color: var(--text-2); text-transform: uppercase; }
+    .t-val { font-family: var(--mono); font-size: 13.5px; font-weight: 700; margin-top: 3px; }
+    .t-line {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-1);
+      padding: 3px 0;
+    }
+    .t-check {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 8px 0;
+      padding: 7px 9px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 11.5px;
+    }
+    .t-check label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+    .rec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 8px 0 10px;
+      border-top: 1px solid var(--border);
+    }
+    .rec-stake {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--green-bright);
+    }
+    .btn-exec {
+      width: 100%;
+      justify-content: center;
+      padding: 10px;
+      background: linear-gradient(135deg, #059669, #0284c7);
+      border: none;
+      color: #fff;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    .btn-exec:hover { filter: brightness(1.1); }
+
+    /* BOTTOM BLOTTER */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(17, 25, 43, 0.55);
+    }
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--bg-3);
+      border-color: var(--border-hi);
+      color: var(--text-0);
+    }
+    .log-list {
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 10px 14px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .log-item {
+      display: flex;
+      gap: 10px;
+      padding: 4px 6px;
+      border-radius: 4px;
+      background: rgba(17, 25, 43, 0.5);
+    }
+    .log-ts { color: var(--text-2); white-space: nowrap; }
+    .log-tag { color: var(--cyan); font-weight: 700; min-width: 58px; }
+    .log-tag.SYNC { color: var(--green-bright); }
+    .log-tag.ERR { color: #f87171; }
+    .log-tag.WARN { color: var(--amber); }
+    .del-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: var(--mono);
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .del-btn:hover { color: #fca5a5; border-color: var(--red); }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--bg-2);
+      border: 1px solid var(--cyan);
+      color: var(--text-0);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 99;
+      max-width: 420px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1180px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
-
-  <!-- TOP TELEMETRY & RISK PARAMETERS BAR -->
-  <header class="bg-panel border-b border-slate-800/90 sticky top-0 z-30">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
-
-      <!-- Brand & Live Stream Status -->
-      <div class="flex items-center gap-3">
-        <div class="flex items-center gap-2 bg-surface border border-slate-700/70 px-2.5 py-1.5 rounded-lg">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="font-mono font-bold text-xs tracking-wider text-white">MST // QUANT TERMINAL</span>
-        </div>
-        <div class="hidden xl:flex items-center gap-2 text-[11px] font-mono text-slate-400">
-          <span id="feedModeBadge" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-emerald-400">WS: LOCAL SIM</span>
-          <span id="latencyBadge" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">RTT: 14ms</span>
-        </div>
+<body>
+  <!-- TOP NAVIGATION & CONTROL BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>MST // QUANT TERMINAL</span>
       </div>
 
-      <!-- Quant Controls: Bankroll, Kelly, Devig Engine, Odds Format, Live Stream -->
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-
-        <!-- Bankroll Input -->
-        <div class="flex items-center bg-obsidian border border-slate-800 rounded-lg px-2.5 py-1">
-          <span class="text-slate-400 font-mono text-[11px] mr-1.5">BANKROLL</span>
-          <span class="text-emerald-400 font-mono font-semibold">$</span>
-          <input id="bankrollInput" type="number" value="1000" min="100" step="50"
-            class="w-16 bg-transparent font-mono font-semibold text-white focus:outline-none tabular-nums ml-0.5" />
-        </div>
-
-        <!-- Kelly Fraction Selector -->
-        <div class="flex items-center bg-obsidian border border-slate-800 rounded-lg px-2 py-1">
-          <span class="text-slate-400 font-mono text-[11px] mr-1.5 hidden sm:inline">SIZING</span>
-          <select id="kellySelect" class="bg-transparent font-mono text-slate-200 focus:outline-none cursor-pointer">
-            <option value="0.25" class="bg-panel" selected>0.25x Q-Kelly (Cap 2%)</option>
-            <option value="0.50" class="bg-panel">0.50x Half-Kelly (Cap 3%)</option>
-          </select>
-        </div>
-
-        <!-- Devigging Model Selector -->
-        <div class="flex items-center bg-obsidian border border-slate-800 rounded-lg px-2 py-1">
-          <span class="text-slate-400 font-mono text-[11px] mr-1.5 hidden md:inline">DEVIG</span>
-          <select id="devigSelect" class="bg-transparent font-mono text-sky-400 focus:outline-none cursor-pointer">
-            <option value="shin" class="bg-panel" selected>Shin Model</option>
-            <option value="power" class="bg-panel">Power Method</option>
-            <option value="mult" class="bg-panel">Multiplicative</option>
-          </select>
-        </div>
-
-        <!-- Odds Display Toggle -->
-        <div class="flex items-center bg-obsidian border border-slate-800 rounded-lg p-0.5 font-mono">
-          <button id="btnDecimal" class="px-2 py-0.5 rounded-md bg-slate-800 text-white font-semibold transition">DEC</button>
-          <button id="btnAmerican" class="px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition">USA</button>
-        </div>
-
-        <!-- Live Stream Toggle -->
-        <button id="toggleStreamBtn"
-          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
-          <span id="streamDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          <span id="streamLabel">LIVE TICKS: ON</span>
-        </button>
+      <div id="wsBadge" class="pill ws-warn">
+        <span class="dot pulse"></span>
+        <span id="wsText">WS: CONNECTING...</span>
       </div>
+
+      <div class="pill">RTT: <strong id="rttVal" style="color:var(--text-0)">--</strong></div>
+
+      <div id="creditsBadge" class="pill credits-live" title="The Odds API credit protection status">
+        <span id="creditsText">DEMO MODE • 0 CR</span>
+      </div>
+
+      <!-- CREDIT-SAFE MANUAL SYNC CONTROLS -->
+      <div class="ctrl-group" title="Select single sport to keep each click to 1 API credit">
+        <span>FEED</span>
+        <select id="sportSelect">
+          <option value="upcoming">Upcoming (All • 1 cr)</option>
+          <option value="soccer_uefa_champs_league">UEFA UCL (1 cr)</option>
+          <option value="soccer_epl">Premier League (1 cr)</option>
+          <option value="soccer_spain_la_liga">La Liga (1 cr)</option>
+          <option value="basketball_nba">NBA (1 cr)</option>
+          <option value="basketball_euroleague">EuroLeague (1 cr)</option>
+          <option value="tennis_atp_french_open">ATP Tennis (1 cr)</option>
+        </select>
+      </div>
+
+      <button id="syncBtn" class="btn btn-sync" title="Fetch live quotes manually (credit-safe: no automatic API polling)">
+        <span id="syncIcon">⟳</span>
+        <span id="syncLabel">SYNC LIVE ODDS</span>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <div class="ctrl-group">
+        <span>BANKROLL $</span>
+        <input id="bankrollInput" type="number" min="50" step="50" value="1000" />
+      </div>
+
+      <div class="ctrl-group">
+        <span>SIZING</span>
+        <select id="kellySelect">
+          <option value="0.25|0.02">0.25x Q-Kelly (Cap 2%)</option>
+          <option value="0.50|0.03">0.50x Half-Kelly (Cap 3%)</option>
+          <option value="0.125|0.01">0.125x Eighth-Kelly (Cap 1%)</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group">
+        <span>DEVIG</span>
+        <select id="devigSelect">
+          <option value="shin">Shin Model</option>
+          <option value="power">Power Model</option>
+          <option value="multiplicative">Multiplicative</option>
+        </select>
+      </div>
+
+      <div class="seg">
+        <button id="fmtDec" class="active">DEC</button>
+        <button id="fmtUsa">USA</button>
+      </div>
+
+      <button id="ticksBtn" class="btn btn-ticks-on">● LIVE TICKS: ON</button>
     </div>
   </header>
 
-  <!-- KPI SUMMARY RIBBON -->
-  <section class="bg-obsidian border-b border-slate-800/80">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 text-xs font-mono">
-      <div class="bg-panel/80 border border-slate-800/80 rounded-lg px-3 py-1.5 flex items-center justify-between">
-        <span class="text-slate-400">ACTIVE +EV SIGNALS</span>
-        <span id="kpiSignals" class="text-emerald-400 font-bold text-sm tabular-nums">0</span>
+  <main class="container">
+    <!-- KPI STRIP -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">ACTIVE +EV SIGNALS</span>
+        <span id="kpiSignals" class="kpi-val cyan">0</span>
       </div>
-      <div class="bg-panel/80 border border-slate-800/80 rounded-lg px-3 py-1.5 flex items-center justify-between">
-        <span class="text-slate-400">TOP MARKET EDGE</span>
-        <span id="kpiTopEdge" class="text-emerald-400 font-bold text-sm tabular-nums">+0.00%</span>
+      <div class="kpi-card">
+        <span class="kpi-label">TOP MARKET EDGE</span>
+        <span id="kpiTopEdge" class="kpi-val green">+0.00%</span>
       </div>
-      <div class="bg-panel/80 border border-slate-800/80 rounded-lg px-3 py-1.5 flex items-center justify-between">
-        <span class="text-slate-400">AVG SHARP VIG</span>
-        <span id="kpiAvgVig" class="text-slate-200 font-semibold tabular-nums">2.42%</span>
+      <div class="kpi-card">
+        <span class="kpi-label">AVG SHARP VIG</span>
+        <span id="kpiAvgVig" class="kpi-val">0.00%</span>
       </div>
-      <div class="bg-panel/80 border border-slate-800/80 rounded-lg px-3 py-1.5 flex items-center justify-between">
-        <span class="text-slate-400">MAX STAKE CAP</span>
-        <span id="kpiMaxCap" class="text-amber-400 font-semibold tabular-nums">$20.00</span>
+      <div class="kpi-card">
+        <span class="kpi-label">MAX STAKE CAP</span>
+        <span id="kpiMaxCap" class="kpi-val amber">$20.00</span>
       </div>
-      <div class="bg-panel/80 border border-slate-800/80 rounded-lg px-3 py-1.5 flex items-center justify-between">
-        <span class="text-slate-400">BLOTTER AVG CLV</span>
-        <span id="kpiAvgClv" class="text-emerald-400 font-bold tabular-nums">+2.18%</span>
+      <div class="kpi-card">
+        <span class="kpi-label">BLOTTER AVG CLV</span>
+        <span id="kpiAvgClv" class="kpi-val green">+0.00%</span>
       </div>
-      <div class="bg-panel/80 border border-slate-800/80 rounded-lg px-3 py-1.5 flex items-center justify-between">
-        <span class="text-slate-400">NORMALIZED EVENTS</span>
-        <span id="kpiMappedCount" class="text-sky-400 font-semibold tabular-nums">6 MAPPED</span>
+      <div class="kpi-card">
+        <span class="kpi-label">NORMALIZED EVENTS</span>
+        <span id="kpiEvents" class="kpi-val cyan">0 MAPPED</span>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- MAIN WORKSPACE GRID -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
-
-    <!-- LEFT/CENTER: MULTI-PROVIDER ODDS COMPARISON MATRIX (8 COLS ON LG) -->
-    <div class="lg:col-span-8 flex flex-col gap-4">
-
-      <!-- Filter & Search Bar -->
-      <div class="bg-panel border border-slate-800/90 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono" id="filterPills">
-          <button data-filter="ALL" class="filter-btn px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 font-semibold">ALL QUOTES</button>
-          <button data-filter="EV" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">+EV ≥ 2.5%</button>
-          <button data-filter="SOCCER" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">SOCCER</button>
-          <button data-filter="BASKETBALL" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">BASKETBALL</button>
-          <button data-filter="TENNIS" class="filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">TENNIS</button>
-        </div>
-        <div class="text-[11px] font-mono text-slate-400 flex items-center gap-2">
-          <span>MIN EDGE FILTER:</span>
-          <span class="text-emerald-400 font-semibold">+2.50%</span>
-        </div>
-      </div>
-
-      <!-- Comparison Table Card -->
-      <div class="bg-panel border border-slate-800/90 rounded-xl overflow-hidden flex-1 flex flex-col">
-        <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <h2 class="text-xs font-mono font-bold tracking-wider uppercase text-slate-200">Multi-Provider Normalized Odds Matrix</h2>
-            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">TOP-DOWN ENGINE</span>
+    <!-- MAIN WORKSPACE -->
+    <section class="main-grid">
+      <!-- LEFT: MATRIX -->
+      <div class="panel">
+        <div class="filter-bar">
+          <div class="filter-pills" id="filterPills">
+            <button class="f-pill active" data-filter="ALL">ALL QUOTES</button>
+            <button class="f-pill" data-filter="EV">+EV ≥ 2.5%</button>
+            <button class="f-pill" data-filter="SOCCER">SOCCER</button>
+            <button class="f-pill" data-filter="BASKETBALL">BASKETBALL</button>
+            <button class="f-pill" data-filter="TENNIS">TENNIS</button>
           </div>
-          <span class="text-[11px] font-mono text-slate-400 hidden sm:inline">Click any row to inspect devig & line steam</span>
+          <div style="display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;color:var(--text-2);">
+            <span id="lastSyncLabel">LAST SYNC: NOT YET</span>
+            <span>MIN EDGE: <strong style="color:var(--green-bright)">+2.50%</strong></span>
+          </div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+        <div class="section-head">
+          <div class="section-title">
+            <span>MULTI-PROVIDER NORMALIZED ODDS MATRIX</span>
+            <span id="engineTag" class="tag">TOP-DOWN ENGINE</span>
+          </div>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--text-2);">Click any row to inspect devig &amp; line steam</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
             <thead>
-              <tr class="border-b border-slate-800/90 bg-obsidian/60 text-[10px] font-mono uppercase tracking-wider text-slate-400">
-                <th class="py-2.5 px-3">Event / Canonical ID</th>
-                <th class="py-2.5 px-3">Market & Side</th>
-                <th class="py-2.5 px-3 text-right">Pinnacle<br><span class="text-[9px] text-slate-500">(Sharp Raw)</span></th>
-                <th class="py-2.5 px-3 text-right">No-Vig Fair<br><span class="text-[9px] text-sky-400">(True Prob)</span></th>
-                <th class="py-2.5 px-3 text-right">Betfair Exch<br><span class="text-[9px] text-slate-500">(Back / Liq)</span></th>
-                <th class="py-2.5 px-3 text-right">Kalshi / Poly<br><span class="text-[9px] text-slate-500">(CLOB)</span></th>
-                <th class="py-2.5 px-3 text-right">Target Quote<br><span class="text-[9px] text-amber-400">(Best Screen)</span></th>
-                <th class="py-2.5 px-3 text-right">Edge (+EV)</th>
-                <th class="py-2.5 px-3 text-right">Q-Kelly</th>
+              <tr>
+                <th>Event / Canonical ID</th>
+                <th>Market &amp; Side</th>
+                <th class="num">Pinnacle<br/>(Sharp Raw)</th>
+                <th class="num">No-Vig Fair<br/>(True Prob)</th>
+                <th class="num">Betfair Exch<br/>(Back / Liq)</th>
+                <th class="num">Kalshi / Poly<br/>(CLOB)</th>
+                <th class="num">Target Quote<br/>(Best Screen)</th>
+                <th class="num">Edge<br/>(+EV)</th>
+                <th class="num">Q-Kelly</th>
               </tr>
             </thead>
-            <tbody id="oddsTableBody" class="divide-y divide-slate-800/60 text-xs font-mono tabular-nums"></tbody>
+            <tbody id="matrixBody"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- BOTTOM PANE: TRADE BLOTTER & NORMALIZATION TELEMETRY -->
-      <div class="bg-panel border border-slate-800/90 rounded-xl overflow-hidden">
-        <div class="px-4 py-2 border-b border-slate-800 flex items-center justify-between">
-          <div class="flex items-center gap-2 font-mono text-xs">
-            <button id="tabBlotter" class="px-2.5 py-1 rounded-md bg-slate-800 text-white font-semibold">CLV & Trade Blotter (<span id="blotterCount">3</span>)</button>
-            <button id="tabLogs" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white">Ingestion & Normalization Stream</button>
-          </div>
-          <span id="storageBadge" class="text-[11px] font-mono text-slate-500">Local Preview State</span>
-        </div>
-
-        <!-- Tab 1: CLV & Trade Blotter -->
-        <div id="viewBlotter" class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-800/80 bg-obsidian/50 text-[10px] font-mono uppercase text-slate-400">
-                <th class="py-2 px-3">Timestamp</th>
-                <th class="py-2 px-3">Match & Selection</th>
-                <th class="py-2 px-3">Venue</th>
-                <th class="py-2 px-3 text-right">Entry Odds</th>
-                <th class="py-2 px-3 text-right">Sharp Close / Live Fair</th>
-                <th class="py-2 px-3 text-right">CLV %</th>
-                <th class="py-2 px-3 text-right">Stake</th>
-                <th class="py-2 px-3 text-right">Est. EV ($)</th>
-              </tr>
-            </thead>
-            <tbody id="blotterBody" class="divide-y divide-slate-800/50 text-xs font-mono tabular-nums"></tbody>
-          </table>
-        </div>
-
-        <!-- Tab 2: Live Normalization Stream -->
-        <div id="viewLogs" class="hidden p-3 bg-obsidian/80 font-mono text-[11px] text-slate-300 space-y-1.5 max-h-48 overflow-y-auto"></div>
-      </div>
-
-    </div>
-
-    <!-- RIGHT INSPECTOR & EXECUTION TICKET (4 COLS ON LG) -->
-    <div class="lg:col-span-4 flex flex-col gap-4">
-
-      <!-- Selected Market Inspector -->
-      <div class="bg-panel border border-slate-800/90 rounded-xl p-4 flex flex-col gap-3.5">
-        <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+      <!-- RIGHT: INSPECTOR & TICKET -->
+      <aside class="panel">
+        <div class="inspector-body" id="inspectorPanel">
           <div>
-            <div class="flex items-center gap-2">
-              <span id="inspLeague" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30">UEFA CHAMPIONS LEAGUE</span>
-              <span id="inspWindow" class="text-[10px] font-mono text-amber-400">T-52h Pre-Match</span>
+            <div class="ins-meta">
+              <span id="insLeague" class="ins-league">UEFA CHAMPIONS LEAGUE</span>
+              <span id="insTiming" class="ins-time">T-25h Pre-Match</span>
             </div>
-            <h3 id="inspMatchTitle" class="text-sm font-bold text-white mt-1.5">Arsenal FC vs. Real Madrid CF</h3>
-            <p id="inspCanonical" class="text-[10px] font-mono text-slate-500 mt-0.5 truncate">soccer:ucl:arsenal_vs_real_madrid:2026-12-09T20:00Z</p>
+            <div id="insMatch" class="ins-match">Select a quote row</div>
+            <div id="insCanon" class="ins-canon">--</div>
           </div>
-        </div>
 
-        <!-- Full Market Devigging Breakdown -->
-        <div>
-          <div class="flex items-center justify-between text-[11px] font-mono mb-1.5">
-            <span class="text-slate-400">SHARP MARKET DEVIG BREAKDOWN</span>
-            <span id="inspVigBadge" class="text-slate-300">Vig: 2.05%</span>
-          </div>
-          <div id="inspOutcomesList" class="space-y-1.5 font-mono text-xs"></div>
-        </div>
-
-        <!-- Sharp Steam vs Soft Lag Mini Chart (SVG) -->
-        <div class="bg-obsidian border border-slate-800/90 rounded-lg p-3">
-          <div class="flex items-center justify-between text-[10px] font-mono mb-2">
-            <span class="text-slate-400">SHARP LINE MOVEMENT (LAST 6 TICKS)</span>
-            <div class="flex items-center gap-3">
-              <span class="flex items-center gap-1 text-sky-400"><span class="w-2 h-0.5 bg-sky-400 inline-block"></span>Pinnacle Fair</span>
-              <span class="flex items-center gap-1 text-emerald-400"><span class="w-2 h-0.5 bg-emerald-400 inline-block"></span>Target Screen</span>
+          <div class="sub-card">
+            <div class="sub-head">
+              <span>Sharp Market Devig Breakdown</span>
+              <span id="insVigLabel" style="color:var(--text-1)">Vig: --</span>
             </div>
+            <div id="devigBreakdown"></div>
           </div>
-          <svg id="steamChart" viewBox="0 0 320 85" class="w-full h-20 overflow-visible">
-            <line x1="0" y1="20" x2="320" y2="20" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="1"/>
-            <line x1="0" y1="45" x2="320" y2="45" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="1"/>
-            <line x1="0" y1="70" x2="320" y2="70" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="1"/>
-            <path id="softLinePath" d="" fill="none" stroke="#10b981" stroke-width="2" />
-            <path id="sharpLinePath" d="" fill="none" stroke="#38bdf8" stroke-width="2" />
-            <circle id="sharpEndDot" cx="310" cy="55" r="3.5" fill="#38bdf8" />
-            <circle id="softEndDot" cx="310" cy="30" r="3.5" fill="#10b981" />
-          </svg>
-          <p id="inspTraderNote" class="text-[11px] text-slate-400 mt-2 leading-relaxed"></p>
+
+          <div class="sub-card">
+            <div class="sub-head">
+              <span>Sharp Line Movement (Last 6 Ticks)</span>
+              <span>
+                <span style="color:var(--cyan)">● Pinnacle Fair</span> &nbsp;
+                <span style="color:var(--green-bright)">● Target Screen</span>
+              </span>
+            </div>
+            <svg id="steamChart" class="chart-box" viewBox="0 0 320 82" preserveAspectRatio="none"></svg>
+            <div id="insNote" class="note-text">--</div>
+          </div>
+
+          <div class="sub-card">
+            <div class="sub-head">
+              <span style="color:var(--text-0);font-weight:700;">Execution &amp; Sizing Ticket</span>
+              <span id="ticketQualBadge" class="tag live">+EV QUALIFIED</span>
+            </div>
+
+            <div class="ticket-grid">
+              <div class="t-box">
+                <div class="t-lbl">Target Provider</div>
+                <div id="tProvider" class="t-val">--</div>
+              </div>
+              <div class="t-box">
+                <div class="t-lbl">Actionable Price</div>
+                <div id="tPrice" class="t-val" style="color:var(--amber)">--</div>
+              </div>
+              <div class="t-box">
+                <div class="t-lbl">True Win Prob (p)</div>
+                <div id="tProb" class="t-val" style="color:var(--cyan)">--</div>
+              </div>
+              <div class="t-box">
+                <div class="t-lbl">Mathematical Edge</div>
+                <div id="tEdge" class="t-val" style="color:var(--green-bright)">--</div>
+              </div>
+            </div>
+
+            <div class="t-line">
+              <span>Full Kelly Fraction (f*):</span>
+              <strong id="tFullKelly">0.00%</strong>
+            </div>
+            <div class="t-line">
+              <span>Fractional Kelly Stake:</span>
+              <strong id="tRawStake">$0.00</strong>
+            </div>
+
+            <div class="t-check">
+              <label>
+                <input id="roundCheck" type="checkbox" checked />
+                <span>Round stake (Anti-limit hygiene)</span>
+              </label>
+              <span id="tCapLabel" style="font-family:var(--mono);color:var(--amber);">Cap: $20.00</span>
+            </div>
+
+            <div class="rec-row">
+              <span style="font-family:var(--mono);font-size:11px;color:var(--text-1);font-weight:700;">RECOMMENDED STAKE:</span>
+              <span id="tFinalStake" class="rec-stake">$0.00</span>
+            </div>
+
+            <button id="logTradeBtn" class="btn btn-exec">+ LOG TRADE TO SQLITE BLOTTER</button>
+          </div>
         </div>
+      </aside>
+    </section>
+
+    <!-- BOTTOM PANEL: BLOTTER & NORMALIZATION LOGS -->
+    <section class="panel">
+      <div class="tab-bar">
+        <div class="tabs">
+          <button id="tabBlotter" class="tab-btn active">CLV &amp; Trade Blotter (<span id="blotterCount">0</span>)</button>
+          <button id="tabLogs" class="tab-btn">Ingestion &amp; Normalization Stream</button>
+        </div>
+        <span id="dbStatus" style="font-family:var(--mono);font-size:11px;color:var(--text-2);">SQLite (blotter.db) Synced</span>
       </div>
 
-      <!-- Quarter-Kelly Execution Ticket -->
-      <div class="bg-panel border border-slate-800/90 rounded-xl p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-          <span class="text-xs font-mono font-bold tracking-wider uppercase text-white">Execution & Sizing Ticket</span>
-          <span id="ticketStatusPill" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">+EV QUALIFIED</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 font-mono text-xs">
-          <div class="bg-obsidian border border-slate-800 rounded-lg p-2.5">
-            <span class="text-[10px] text-slate-400 block">TARGET PROVIDER</span>
-            <span id="ticketProvider" class="text-white font-semibold mt-0.5 block">Screen / SoftBook A</span>
-          </div>
-          <div class="bg-obsidian border border-slate-800 rounded-lg p-2.5">
-            <span class="text-[10px] text-slate-400 block">ACTIONABLE PRICE</span>
-            <span id="ticketOdds" class="text-amber-400 font-bold text-sm mt-0.5 block">2.27 (+127)</span>
-          </div>
-          <div class="bg-obsidian border border-slate-800 rounded-lg p-2.5">
-            <span class="text-[10px] text-slate-400 block">TRUE WIN PROB (p)</span>
-            <span id="ticketFairProb" class="text-sky-400 font-semibold mt-0.5 block">45.45%</span>
-          </div>
-          <div class="bg-obsidian border border-slate-800 rounded-lg p-2.5">
-            <span class="text-[10px] text-slate-400 block">MATHEMATICAL EDGE</span>
-            <span id="ticketEdge" class="text-emerald-400 font-bold text-sm mt-0.5 block">+3.17%</span>
-          </div>
-        </div>
-
-        <!-- Stake Calculation Breakdown -->
-        <div class="bg-obsidian border border-slate-800 rounded-lg p-3 font-mono text-xs space-y-2">
-          <div class="flex justify-between text-slate-400">
-            <span>Full Kelly Fraction (f*):</span>
-            <span id="ticketFullKelly" class="text-slate-200">2.50%</span>
-          </div>
-          <div class="flex justify-between text-slate-400">
-            <span>Fractional Kelly Stake:</span>
-            <span id="ticketRawStake" class="text-slate-200">$6.25</span>
-          </div>
-          <div class="flex items-center justify-between pt-1.5 border-t border-slate-800/80">
-            <label class="flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer">
-              <input id="roundStakeCheck" type="checkbox" checked class="accent-emerald-500 rounded cursor-pointer" />
-              <span>Round stake (Anti-limit hygiene)</span>
-            </label>
-            <span id="ticketCapNote" class="text-[10px] text-amber-400">Cap: $20.00</span>
-          </div>
-          <div class="flex items-center justify-between pt-2 border-t border-slate-800">
-            <span class="text-slate-300 font-semibold">RECOMMENDED STAKE:</span>
-            <span id="ticketFinalStake" class="text-lg font-bold text-emerald-400 tabular-nums">$6.00</span>
-          </div>
-        </div>
-
-        <button id="executeTradeBtn"
-          class="w-full py-2.5 px-4 rounded-lg font-mono font-bold text-xs tracking-wider uppercase bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emerald-500/10 cursor-pointer">
-          LOG SIGNAL TO CLV BLOTTER
-        </button>
-
-        <div id="toastBanner" class="hidden rounded-lg px-3 py-2 text-xs font-mono bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
-          Signal logged to CLV blotter.
-        </div>
+      <div id="blotterPane" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Match &amp; Selection</th>
+              <th>Venue</th>
+              <th class="num">Entry Odds</th>
+              <th class="num">Sharp Close / Live Fair</th>
+              <th class="num">CLV %</th>
+              <th class="num">Stake</th>
+              <th class="num">Est. EV ($)</th>
+              <th class="num">Action</th>
+            </tr>
+          </thead>
+          <tbody id="blotterBody"></tbody>
+        </table>
       </div>
 
-    </div>
+      <div id="logsPane" class="log-list" style="display:none;"></div>
+    </section>
   </main>
+
+  <div id="toast" class="toast"></div>
 
   <script>
     // =========================================================================
-    // 1. DEFAULT DATASET (Used in Standalone Preview / Fallback Mode)
+    // 1. SMART LOCAL BRIDGE RESOLUTION (FIXES WS: RECONNECTING ON BOTH HTTP & FILE://)
     // =========================================================================
-    let marketsData = [
-      {
-        id: 'ucl-ars-rma-1',
-        sport: 'SOCCER',
-        league: 'UEFA Champions League',
-        window: 'T-52h Pre-Match',
-        match: 'Arsenal FC vs. Real Madrid CF',
-        canonicalId: 'soccer:ucl:arsenal_vs_real_madrid:2026-12-09T20:00Z',
-        marketName: '1X2 Regulation',
-        selection: 'Arsenal FC (1)',
-        outcomes: [
-          { label: '1 — Arsenal FC', sharpOdds: 2.18, isTarget: true },
-          { label: 'X — Draw', sharpOdds: 4.12, isTarget: false },
-          { label: '2 — Real Madrid CF', sharpOdds: 3.15, isTarget: false }
-        ],
-        betfairBack: 2.24,
-        betfairLiq: '$18,450',
-        kalshiOdds: 2.25,
-        targetProvider: 'Screen / SoftBook A',
-        targetOdds: 2.27,
-        steamHistorySharp: [2.32, 2.29, 2.26, 2.22, 2.20, 2.18],
-        steamHistorySoft:  [2.32, 2.31, 2.30, 2.28, 2.27, 2.27],
-        traderNote: 'Sharp syndicates steamed Arsenal from 2.32 down to 2.18 on Madrid injury/rotation news (Mbappé doubtful). Your screen still hangs at 2.27 (+127).'
-      },
-      {
-        id: 'ucl-ars-rma-2',
-        sport: 'SOCCER',
-        league: 'UEFA Champions League',
-        window: 'T-52h Pre-Match',
-        match: 'Arsenal FC vs. Real Madrid CF',
-        canonicalId: 'soccer:ucl:arsenal_vs_real_madrid:2026-12-09T20:00Z',
-        marketName: '1X2 Regulation',
-        selection: 'Real Madrid CF (2)',
-        outcomes: [
-          { label: '1 — Arsenal FC', sharpOdds: 2.18, isTarget: false },
-          { label: 'X — Draw', sharpOdds: 4.12, isTarget: false },
-          { label: '2 — Real Madrid CF', sharpOdds: 3.15, isTarget: true }
-        ],
-        betfairBack: 3.05,
-        betfairLiq: '$12,900',
-        kalshiOdds: 3.00,
-        targetProvider: 'Screen / SoftBook A',
-        targetOdds: 2.94,
-        steamHistorySharp: [2.88, 2.94, 3.00, 3.06, 3.12, 3.15],
-        steamHistorySoft:  [2.88, 2.90, 2.92, 2.94, 2.94, 2.94],
-        traderNote: 'Negative EV trap (-8.6%): Public bettors see 5-0-0 Madrid at +194, while sharp models drifted Madrid out to 3.15. Pass.'
-      },
-      {
-        id: 'bleague-shi-chi-u',
-        sport: 'BASKETBALL',
-        league: 'Japan B.League Premier',
-        window: 'T-5h Pre-Tipoff',
-        match: 'Shinshu Brave Warriors vs. Chiba Jets',
-        canonicalId: 'basketball:bleague:chiba_jets_vs_shinshu:2026-12-07T10:05Z',
-        marketName: 'Game Total (O/U 179.5)',
-        selection: 'Under 179.5',
-        outcomes: [
-          { label: 'Over 179.5', sharpOdds: 1.98, isTarget: false },
-          { label: 'Under 179.5', sharpOdds: 1.85, isTarget: true }
-        ],
-        betfairBack: 1.91,
-        betfairLiq: '$4,120',
-        kalshiOdds: 1.90,
-        targetProvider: 'SoftBook B',
-        targetOdds: 1.95,
-        steamHistorySharp: [1.92, 1.91, 1.89, 1.87, 1.86, 1.85],
-        steamHistorySoft:  [1.92, 1.93, 1.94, 1.95, 1.95, 1.95],
-        traderNote: 'Shinshu half-court tempo drags totals down (H2H avg 159.4 pts). Pinnacle steamed Under 179.5 to 1.85 while SoftBook B still pays 1.95.'
-      },
-      {
-        id: 'bleague-shi-chi-ml',
-        sport: 'BASKETBALL',
-        league: 'Japan B.League Premier',
-        window: 'T-5h Pre-Tipoff',
-        match: 'Shinshu Brave Warriors vs. Chiba Jets',
-        canonicalId: 'basketball:bleague:chiba_jets_vs_shinshu:2026-12-07T10:05Z',
-        marketName: '2-Way Moneyline',
-        selection: 'Chiba Jets ML',
-        outcomes: [
-          { label: 'Shinshu Brave Warriors', sharpOdds: 2.06, isTarget: false },
-          { label: 'Chiba Jets Funabashi', sharpOdds: 1.80, isTarget: true }
-        ],
-        betfairBack: 1.84,
-        betfairLiq: '$6,300',
-        kalshiOdds: 1.83,
-        targetProvider: 'Screen / Exchange C',
-        targetOdds: 1.86,
-        steamHistorySharp: [1.82, 1.81, 1.81, 1.80, 1.80, 1.80],
-        steamHistorySoft:  [1.83, 1.84, 1.85, 1.86, 1.86, 1.86],
-        traderNote: 'Marginal edge below 2.5% threshold (+0.6% EV). Wait for 1-4h import rotation confirmation before sizing.'
-      },
-      {
-        id: 'atp-zheng-kozlov',
-        sport: 'TENNIS',
-        league: 'ATP Challenger Knoxville',
-        window: 'T-2h Pre-Match',
-        match: 'Michael Zheng vs. Stefan Kozlov',
-        canonicalId: 'tennis:atp:kozlov_vs_zheng:2026-12-07T15:00Z',
-        marketName: '2-Way Match Winner',
-        selection: 'Michael Zheng ML',
-        outcomes: [
-          { label: 'Michael Zheng', sharpOdds: 1.53, isTarget: true },
-          { label: 'Stefan Kozlov', sharpOdds: 2.52, isTarget: false }
-        ],
-        betfairBack: 1.62,
-        betfairLiq: '$9,840',
-        kalshiOdds: 1.63,
-        targetProvider: 'SoftBook D',
-        targetOdds: 1.67,
-        steamHistorySharp: [1.61, 1.59, 1.57, 1.55, 1.54, 1.53],
-        steamHistorySoft:  [1.64, 1.65, 1.66, 1.67, 1.67, 1.67],
-        traderNote: 'Apples-to-apples pre-match benchmark: Pinnacle no-vig fair price on Zheng is 1.61 (62.2%), making SoftBook D at 1.67 a clean +3.9% EV spot.'
-      },
-      {
-        id: 'epl-liv-che-ah',
-        sport: 'SOCCER',
-        league: 'English Premier League',
-        window: 'T-3h Lineups Soon',
-        match: 'Liverpool FC vs. Chelsea FC',
-        canonicalId: 'soccer:epl:chelsea_vs_liverpool:2026-12-07T16:30Z',
-        marketName: 'Asian Handicap (-0.5)',
-        selection: 'Liverpool -0.5',
-        outcomes: [
-          { label: 'Liverpool -0.5', sharpOdds: 1.78, isTarget: true },
-          { label: 'Chelsea +0.5', sharpOdds: 2.14, isTarget: false }
-        ],
-        betfairBack: 1.84,
-        betfairLiq: '$42,100',
-        kalshiOdds: 1.85,
-        targetProvider: 'SoftBook A',
-        targetOdds: 1.88,
-        steamHistorySharp: [1.86, 1.84, 1.82, 1.80, 1.79, 1.78],
-        steamHistorySoft:  [1.87, 1.87, 1.88, 1.88, 1.88, 1.88],
-        traderNote: 'High-liquidity EPL Asian Handicap. Pinnacle steamed Liverpool -0.5 to 1.78 (54.6% fair prob); SoftBook A lagging at 1.88 (+2.65% EV).'
-      }
-    ];
+    const isFileProtocol = window.location.protocol === "file:";
+    const API_BASE = isFileProtocol ? "http://127.0.0.1:8000" : "";
+    const WS_URL = isFileProtocol
+      ? "ws://127.0.0.1:8000/ws/quotes"
+      : `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws/quotes`;
 
-    let blotterRecords = [
-      {
-        ts: '2026-12-07 04:12:08',
-        match: 'Bayern Munich vs. Inter Milan — Over 2.75',
-        venue: 'Betfair Exchange',
-        entryOdds: 1.96,
-        sharpFair: 1.89,
-        stake: 14.00,
-        status: 'OPEN'
-      },
-      {
-        ts: '2026-12-06 21:45:19',
-        match: 'Boston Celtics -4.5 vs. NY Knicks',
-        venue: 'SoftBook B',
-        entryOdds: 1.95,
-        sharpFair: 1.90,
-        stake: 12.00,
-        status: 'CLOSED +CLV'
-      },
-      {
-        ts: '2026-12-06 18:03:51',
-        match: 'Jannik Sinner vs. Taylor Fritz — Sinner -3.5',
-        venue: 'SX Bet CLOB',
-        entryOdds: 1.92,
-        sharpFair: 1.88,
-        stake: 15.00,
-        status: 'CLOSED +CLV'
-      }
-    ];
+    const MIN_EDGE_PCT = 2.5;
 
-    let state = {
+    // Application state
+    const appState = {
+      markets: [],
+      blotter: [],
+      logs: [],
+      selectedId: null,
+      filter: "ALL",
+      oddsFmt: "DEC",
+      devigMethod: "shin",
       bankroll: 1000,
-      kellyFraction: 0.25,
-      devigMethod: 'shin',
-      oddsFormat: 'DEC',
-      filter: 'ALL',
-      selectedId: 'ucl-ars-rma-1',
-      streamActive: true,
-      roundStakes: true,
-      backendConnected: false,
-      lastTickDelta: {}
+      kellyMult: 0.25,
+      capPct: 0.02,
+      roundStake: true,
+      liveTicks: true,
+      mode: "DEMO_SIM",
+      hasApiKey: false,
+      credits: { remaining: null, used: null, last_cost: null },
+      lastSyncUtc: null,
+      ws: null,
+      wsConnected: false,
+      reconnectDelay: 1200,
+      pingTimer: null,
     };
 
     // =========================================================================
-    // 2. QUANTITATIVE DEVIGGING & ODDS CONVERSION ENGINE
+    // 2. PURE-JS DEVIGGING MIRROR (MATCHES MAIN.PY FOR INSTANT CLIENT TOGGLES)
     // =========================================================================
-    function formatOdds(dec) {
-      if (state.oddsFormat === 'DEC') return dec.toFixed(2);
-      if (dec >= 2.0) return '+' + Math.round((dec - 1) * 100);
-      return '-' + Math.round(100 / Math.max(dec - 1, 0.01));
+    function devigMultiplicative(odds) {
+      const inv = odds.map(o => 1 / Math.max(1.01, o));
+      const s = inv.reduce((a, b) => a + b, 0);
+      return inv.map(p => p / s);
     }
 
-    function devigOutcomes(outcomes, method = 'shin') {
-      const implied = outcomes.map(o => 1 / Math.max(o.sharpOdds, 1.001));
-      const sumImplied = implied.reduce((a, b) => a + b, 0);
-      const vigPct = (sumImplied - 1) * 100;
-
-      let fairProbs = [];
-      if (method === 'mult' || sumImplied <= 1.0) {
-        fairProbs = implied.map(q => q / sumImplied);
-      } else if (method === 'power') {
-        let low = 1.0, high = 2.5, k = 1.0;
-        for (let iter = 0; iter < 30; iter++) {
-          k = (low + high) / 2;
-          const s = implied.reduce((acc, q) => acc + Math.pow(q, k), 0);
-          if (s > 1) low = k;
-          else high = k;
-        }
-        fairProbs = implied.map(q => Math.pow(q, k));
-      } else {
-        let low = 0.0, high = 0.5, z = 0.01;
-        for (let iter = 0; iter < 35; iter++) {
-          z = (low + high) / 2;
-          const s = implied.reduce((acc, q) => {
-            const num = Math.sqrt(z * z + 4 * (1 - z) * ((q * q) / sumImplied)) - z;
-            return acc + num / (2 * (1 - z));
-          }, 0);
-          if (s > 1) low = z;
-          else high = z;
-        }
-        fairProbs = implied.map(q => {
-          const num = Math.sqrt(z * z + 4 * (1 - z) * ((q * q) / sumImplied)) - z;
-          return num / (2 * (1 - z));
-        });
+    function devigPower(odds) {
+      const inv = odds.map(o => 1 / Math.max(1.01, o));
+      const s = inv.reduce((a, b) => a + b, 0);
+      if (s <= 1.00001) return inv.map(p => p / s);
+      let lo = 1.0, hi = 20.0;
+      for (let i = 0; i < 55; i++) {
+        const mid = 0.5 * (lo + hi);
+        const sum = inv.reduce((acc, p) => acc + Math.pow(p, mid), 0);
+        if (sum > 1.0) lo = mid; else hi = mid;
       }
-
-      return {
-        vigPct,
-        fairProbs,
-        fairOdds: fairProbs.map(p => 1 / p)
-      };
+      const k = 0.5 * (lo + hi);
+      const raw = inv.map(p => Math.pow(p, k));
+      const norm = raw.reduce((a, b) => a + b, 0);
+      return raw.map(p => p / norm);
     }
 
-    function computeMetrics(market) {
-      const { vigPct, fairProbs, fairOdds } = devigOutcomes(market.outcomes, state.devigMethod);
-      const targetIdx = Math.max(0, market.outcomes.findIndex(o => o.isTarget));
-      const sharpRawOdds = market.outcomes[targetIdx].sharpOdds;
-      const fairProb = fairProbs[targetIdx];
-      const fairDecOdds = fairOdds[targetIdx];
+    function devigShin(odds) {
+      const inv = odds.map(o => 1 / Math.max(1.01, o));
+      const s = inv.reduce((a, b) => a + b, 0);
+      if (s <= 1.00001) return inv.map(p => p / s);
+      const evalShin = (z) => inv.map(q => {
+        const inside = (z * z) + 4 * (1 - z) * ((q * q) / s);
+        return (Math.sqrt(Math.max(0, inside)) - z) / (2 * (1 - z));
+      });
+      let lo = 0.0, hi = 0.5;
+      for (let i = 0; i < 55; i++) {
+        const mid = 0.5 * (lo + hi);
+        const sum = evalShin(mid).reduce((a, b) => a + b, 0);
+        if (sum > 1.0) lo = mid; else hi = mid;
+      }
+      const probs = evalShin(0.5 * (lo + hi));
+      const norm = probs.reduce((a, b) => a + b, 0);
+      return probs.map(p => p / norm);
+    }
 
-      const edge = (fairProb * market.targetOdds) - 1;
+    function analyzeMarket(m) {
+      const rawOdds = m.outcomes.map(o => o.sharp_raw);
+      const vigPct = (rawOdds.reduce((acc, o) => acc + (1 / Math.max(1.01, o)), 0) - 1) * 100;
+      let probs;
+      if (appState.devigMethod === "power") probs = devigPower(rawOdds);
+      else if (appState.devigMethod === "multiplicative") probs = devigMultiplicative(rawOdds);
+      else probs = devigShin(rawOdds);
+
+      const idx = m.selection_index;
+      const fairProb = probs[idx];
+      const fairOdds = 1 / fairProb;
+      const edge = (fairProb * m.target_odds) - 1;
       const edgePct = edge * 100;
-
-      const b = market.targetOdds - 1;
-      const fullKelly = edge > 0 ? ((b * fairProb) - (1 - fairProb)) / b : 0;
-      const fractionalKelly = fullKelly * state.kellyFraction;
-
-      const maxCapPct = state.kellyFraction === 0.25 ? 0.02 : 0.03;
-      const maxDollarCap = state.bankroll * maxCapPct;
-      const minDollarFloor = state.bankroll * 0.005;
-
-      let rawStake = state.bankroll * fractionalKelly;
-      let cappedStake = Math.min(rawStake, maxDollarCap);
-      if (edgePct >= 2.5 && cappedStake > 0 && cappedStake < minDollarFloor) {
-        cappedStake = minDollarFloor;
+      const b = Math.max(0.01, m.target_odds - 1);
+      const fullKelly = Math.max(0, ((b * fairProb) - (1 - fairProb)) / b);
+      const rawFracStake = appState.bankroll * fullKelly * appState.kellyMult;
+      const maxCap = appState.bankroll * appState.capPct;
+      const minStake = appState.bankroll * 0.005;
+      let finalStake = 0;
+      if (edgePct >= MIN_EDGE_PCT && rawFracStake > 0) {
+        finalStake = Math.min(maxCap, Math.max(minStake, rawFracStake));
+        if (appState.roundStake) finalStake = Math.round(finalStake);
       }
+      return { probs, vigPct, fairProb, fairOdds, edgePct, fullKelly, rawFracStake, maxCap, finalStake };
+    }
 
-      let finalStake = edgePct >= 2.5 ? cappedStake : 0;
-      if (state.roundStakes && finalStake > 0) {
-        finalStake = Math.max(Math.round(finalStake), Math.round(minDollarFloor));
-      }
+    function fmtOdds(dec) {
+      if (dec === null || dec === undefined || isNaN(dec)) return "—";
+      if (appState.oddsFmt === "DEC") return dec.toFixed(2);
+      if (dec >= 2.0) return `+${Math.round((dec - 1) * 100)}`;
+      return `${Math.round(-100 / (dec - 1))}`;
+    }
 
-      return {
-        vigPct,
-        fairProbs,
-        fairOdds,
-        sharpRawOdds,
-        fairProb,
-        fairDecOdds,
-        edgePct,
-        fullKellyPct: fullKelly * 100,
-        rawStake,
-        maxDollarCap,
-        finalStake
-      };
+    function fmtOddsDual(dec) {
+      if (!dec) return "—";
+      const usa = dec >= 2.0 ? `+${Math.round((dec - 1) * 100)}` : `${Math.round(-100 / (dec - 1))}`;
+      return `${dec.toFixed(2)} (${usa})`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 3600);
     }
 
     // =========================================================================
-    // 3. RENDERING FUNCTIONS
+    // 3. WEBSOCKET CONNECTION WITH HEARTBEAT RTT & AUTO-RECONNECT
     // =========================================================================
-    function renderTable() {
-      const tbody = document.getElementById('oddsTableBody');
-      tbody.innerHTML = '';
+    function setWsStatus(stateName, text) {
+      const badge = document.getElementById("wsBadge");
+      const label = document.getElementById("wsText");
+      badge.className = "pill " + (stateName === "ok" ? "ws-ok" : stateName === "err" ? "ws-err" : "ws-warn");
+      label.textContent = text;
+    }
 
-      let evCount = 0;
-      let maxEdge = -999;
-      let totalVig = 0;
+    function connectWebSocket() {
+      setWsStatus("warn", "WS: CONNECTING...");
+      let ws;
+      try {
+        ws = new WebSocket(WS_URL);
+      } catch (e) {
+        scheduleReconnect();
+        return;
+      }
+      appState.ws = ws;
 
-      marketsData.forEach(m => {
-        const metrics = computeMetrics(m);
-        totalVig += metrics.vigPct;
-        if (metrics.edgePct >= 2.5) evCount++;
-        if (metrics.edgePct > maxEdge) maxEdge = metrics.edgePct;
-
-        if (state.filter === 'EV' && metrics.edgePct < 2.5) return;
-        if (['SOCCER', 'BASKETBALL', 'TENNIS'].includes(state.filter) && m.sport !== state.filter) return;
-
-        const isSelected = m.id === state.selectedId;
-        const isPositiveEV = metrics.edgePct >= 2.5;
-        const isMarginal = metrics.edgePct > 0 && metrics.edgePct < 2.5;
-        const tickClass = state.lastTickDelta[m.id] === 'up' ? 'tick-up' : (state.lastTickDelta[m.id] === 'down' ? 'tick-down' : '');
-
-        const tr = document.createElement('tr');
-        tr.className = `cursor-pointer transition-colors ${isSelected ? 'bg-sky-500/10' : 'hover:bg-slate-800/40'} ${tickClass}`;
-        tr.onclick = () => {
-          state.selectedId = m.id;
-          renderAll();
+      ws.onopen = () => {
+        appState.wsConnected = true;
+        appState.reconnectDelay = 1200;
+        setWsStatus("ok", "WS: CONNECTED");
+        document.getElementById("dbStatus").textContent = "SQLite (blotter.db) Synced • Live WS";
+        // Immediate RTT ping + 3s heartbeat
+        const sendPing = () => {
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: "ping", ts: performance.now() }));
+          }
         };
+        sendPing();
+        clearInterval(appState.pingTimer);
+        appState.pingTimer = setInterval(sendPing, 3000);
+      };
 
-        const edgeBadgeClass = isPositiveEV
-          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-bold'
-          : isMarginal
-            ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-            : 'bg-rose-500/10 text-rose-400 border border-rose-500/20';
-
-        tr.innerHTML = `
-          <td class="py-2.5 px-3">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">${m.sport.slice(0,3)}</span>
-              <span class="font-sans font-semibold text-slate-100 text-xs">${m.match}</span>
-            </div>
-            <div class="text-[10px] text-slate-500 mt-0.5">${m.league} • <span class="text-slate-400">${m.window}</span></div>
-          </td>
-          <td class="py-2.5 px-3">
-            <div class="text-slate-200 font-semibold">${m.selection}</div>
-            <div class="text-[10px] text-slate-500">${m.marketName}</div>
-          </td>
-          <td class="py-2.5 px-3 text-right">
-            <div class="text-slate-200 font-semibold">${formatOdds(metrics.sharpRawOdds)}</div>
-            <div class="text-[10px] text-slate-500">Vig ${metrics.vigPct.toFixed(2)}%</div>
-          </td>
-          <td class="py-2.5 px-3 text-right">
-            <div class="text-sky-400 font-bold">${formatOdds(metrics.fairDecOdds)}</div>
-            <div class="text-[10px] text-sky-400/80">${(metrics.fairProb * 100).toFixed(2)}%</div>
-          </td>
-          <td class="py-2.5 px-3 text-right">
-            <div class="text-slate-200">${formatOdds(m.betfairBack)}</div>
-            <div class="text-[10px] text-slate-500">${m.betfairLiq}</div>
-          </td>
-          <td class="py-2.5 px-3 text-right">
-            <div class="text-slate-300">${formatOdds(m.kalshiOdds)}</div>
-            <div class="text-[10px] text-slate-500">${Math.round((1 / m.kalshiOdds) * 100)}¢</div>
-          </td>
-          <td class="py-2.5 px-3 text-right">
-            <div class="font-bold ${isPositiveEV ? 'text-amber-300' : 'text-slate-300'}">${formatOdds(m.targetOdds)}</div>
-            <div class="text-[10px] text-slate-500">${m.targetProvider}</div>
-          </td>
-          <td class="py-2.5 px-3 text-right">
-            <span class="inline-block px-2 py-0.5 rounded text-[11px] ${edgeBadgeClass}">
-              ${metrics.edgePct >= 0 ? '+' : ''}${metrics.edgePct.toFixed(2)}%
-            </span>
-          </td>
-          <td class="py-2.5 px-3 text-right">
-            ${isPositiveEV
-              ? `<span class="text-emerald-400 font-bold">$${metrics.finalStake.toFixed(2)}</span>`
-              : `<span class="text-slate-600">—</span>`
+      ws.onmessage = (evt) => {
+        try {
+          const msg = JSON.parse(evt.data);
+          if (msg.type === "pong" && typeof msg.ts === "number") {
+            const rtt = Math.max(1, Math.round(performance.now() - msg.ts));
+            document.getElementById("rttVal").textContent = `${rtt}ms`;
+            return;
+          }
+          if (msg.type === "snapshot") {
+            appState.markets = msg.markets || [];
+            appState.blotter = msg.blotter || [];
+            appState.logs = msg.logs || [];
+            appState.mode = msg.mode || "DEMO_SIM";
+            appState.hasApiKey = !!msg.has_api_key;
+            appState.liveTicks = !!msg.live_ticks_enabled;
+            appState.credits = msg.credits || { remaining: null, used: null, last_cost: null };
+            appState.lastSyncUtc = msg.last_sync_utc || null;
+            if (!appState.selectedId && appState.markets.length) {
+              appState.selectedId = appState.markets[0].id;
             }
-          </td>
-        `;
-        tbody.appendChild(tr);
+            renderAll();
+          } else if (msg.type === "tick") {
+            appState.markets = msg.markets || appState.markets;
+            appState.logs = msg.logs || appState.logs;
+            appState.liveTicks = !!msg.live_ticks_enabled;
+            renderAll();
+          } else if (msg.type === "blotter_update") {
+            appState.blotter = msg.blotter || [];
+            appState.logs = msg.logs || appState.logs;
+            renderBlotter();
+            renderLogs();
+            renderKpis();
+          } else if (msg.type === "state_flags") {
+            appState.liveTicks = !!msg.live_ticks_enabled;
+            appState.logs = msg.logs || appState.logs;
+            renderHeaderBadges();
+            renderLogs();
+          }
+        } catch (err) {
+          console.error("WS parse error:", err);
+        }
+      };
+
+      ws.onclose = () => {
+        appState.wsConnected = false;
+        clearInterval(appState.pingTimer);
+        document.getElementById("rttVal").textContent = "--";
+        setWsStatus("warn", "WS: RECONNECTING...");
+        scheduleReconnect();
+      };
+
+      ws.onerror = () => {
+        ws.close();
+      };
+    }
+
+    function scheduleReconnect() {
+      const wait = appState.reconnectDelay;
+      appState.reconnectDelay = Math.min(5000, Math.round(appState.reconnectDelay * 1.4));
+      setTimeout(connectWebSocket, wait);
+    }
+
+    // =========================================================================
+    // 4. MANUAL SYNC HANDLER (CREDIT-SAFE)
+    // =========================================================================
+    async function triggerManualSync() {
+      const btn = document.getElementById("syncBtn");
+      const icon = document.getElementById("syncIcon");
+      const label = document.getElementById("syncLabel");
+      const sportKey = document.getElementById("sportSelect").value;
+
+      btn.disabled = true;
+      icon.classList.add("spin");
+      label.textContent = "SYNCING...";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/sync`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sport_key: sportKey, regions: "eu", markets: "h2h" }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || `HTTP ${res.status}`);
+        }
+        if (data.credits) appState.credits = data.credits;
+        if (data.last_sync_utc) appState.lastSyncUtc = data.last_sync_utc;
+        if (data.mode) appState.mode = data.mode;
+        renderHeaderBadges();
+        const remText = data.credits && data.credits.remaining !== null
+          ? ` • ${data.credits.remaining} credits left`
+          : " • 0 credits spent";
+        showToast(`${data.message}${remText}`);
+      } catch (err) {
+        showToast(`Sync failed: ${err.message}. Check uvicorn terminal.`);
+      } finally {
+        btn.disabled = false;
+        icon.classList.remove("spin");
+        label.textContent = "SYNC LIVE ODDS";
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderHeaderBadges() {
+      const cText = document.getElementById("creditsText");
+      const cBadge = document.getElementById("creditsBadge");
+      const rem = appState.credits.remaining;
+      const used = appState.credits.used;
+
+      if (rem !== null && rem !== undefined) {
+        const total = used !== null ? rem + used : 500;
+        cText.textContent = `API CREDITS: ${rem}/${total}`;
+        cBadge.className = "pill " + (rem < 50 ? "ws-warn" : "credits-live");
+      } else if (appState.hasApiKey) {
+        cText.textContent = "API KEY READY • MANUAL";
+        cBadge.className = "pill credits-live";
+      } else {
+        cText.textContent = "DEMO MODE • 0 CR";
+        cBadge.className = "pill";
+      }
+
+      const lastLabel = document.getElementById("lastSyncLabel");
+      lastLabel.textContent = appState.lastSyncUtc
+        ? `LAST SYNC: ${appState.lastSyncUtc}`
+        : "LAST SYNC: MANUAL ONLY";
+
+      const engTag = document.getElementById("engineTag");
+      if (appState.mode === "LIVE_API") {
+        engTag.textContent = "LIVE ODDS API";
+        engTag.className = "tag live";
+      } else {
+        engTag.textContent = "TOP-DOWN ENGINE";
+        engTag.className = "tag";
+      }
+
+      const tBtn = document.getElementById("ticksBtn");
+      tBtn.textContent = appState.liveTicks ? "● LIVE TICKS: ON" : "○ LIVE TICKS: OFF";
+      tBtn.className = "btn " + (appState.liveTicks ? "btn-ticks-on" : "btn-ticks-off");
+    }
+
+    function renderKpis() {
+      const analyzed = appState.markets.map(m => ({ m, a: analyzeMarket(m) }));
+      const qualified = analyzed.filter(x => x.a.edgePct >= MIN_EDGE_PCT);
+      const topEdge = analyzed.length ? Math.max(...analyzed.map(x => x.a.edgePct)) : 0;
+      const avgVig = analyzed.length
+        ? analyzed.reduce((s, x) => s + x.a.vigPct, 0) / analyzed.length
+        : 0;
+      const maxCap = appState.bankroll * appState.capPct;
+      const avgClv = appState.blotter.length
+        ? appState.blotter.reduce((s, t) => s + Number(t.clv_pct || 0), 0) / appState.blotter.length
+        : 0;
+      const uniqueEvents = new Set(appState.markets.map(m => m.canonical_id)).size;
+
+      document.getElementById("kpiSignals").textContent = String(qualified.length);
+      document.getElementById("kpiTopEdge").textContent = `${topEdge >= 0 ? "+" : ""}${topEdge.toFixed(2)}%`;
+      document.getElementById("kpiAvgVig").textContent = `${avgVig.toFixed(2)}%`;
+      document.getElementById("kpiMaxCap").textContent = `$${maxCap.toFixed(2)}`;
+      document.getElementById("kpiAvgClv").textContent = `${avgClv >= 0 ? "+" : ""}${avgClv.toFixed(2)}%`;
+      document.getElementById("kpiEvents").textContent = `${appState.markets.length} QUOTES (${uniqueEvents} EVT)`;
+    }
+
+    function renderMatrix() {
+      const tbody = document.getElementById("matrixBody");
+      const filtered = appState.markets.filter(m => {
+        if (appState.filter === "ALL") return true;
+        if (appState.filter === "EV") return analyzeMarket(m).edgePct >= MIN_EDGE_PCT;
+        return m.sport === appState.filter;
       });
 
-      document.getElementById('kpiSignals').textContent = evCount;
-      document.getElementById('kpiTopEdge').textContent = (maxEdge >= 0 ? '+' : '') + (maxEdge === -999 ? 0 : maxEdge).toFixed(2) + '%';
-      document.getElementById('kpiAvgVig').textContent = (marketsData.length ? totalVig / marketsData.length : 0).toFixed(2) + '%';
-      const maxCapPct = state.kellyFraction === 0.25 ? 0.02 : 0.03;
-      document.getElementById('kpiMaxCap').textContent = '$' + (state.bankroll * maxCapPct).toFixed(2);
-      document.getElementById('kpiMappedCount').textContent = `${marketsData.length} MAPPED`;
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--text-2);padding:26px;font-family:var(--mono);">No quotes match the active filter.</td></tr>`;
+        return;
+      }
+
+      if (!filtered.some(m => m.id === appState.selectedId)) {
+        appState.selectedId = filtered[0].id;
+      }
+
+      tbody.innerHTML = filtered.map(m => {
+        const a = analyzeMarket(m);
+        const sharpRaw = m.outcomes[m.selection_index].sharp_raw;
+        const edgeCls = a.edgePct >= MIN_EDGE_PCT ? "edge-pos" : a.edgePct >= 0 ? "edge-mid" : "edge-neg";
+        const isSel = m.id === appState.selectedId;
+        return `
+          <tr class="${isSel ? "selected" : ""}" data-id="${m.id}">
+            <td>
+              <div class="ev-title"><span class="sport-chip">${m.sport_badge}</span>${m.match_label}</div>
+              <div class="ev-sub">${m.league} • ${m.timing}</div>
+            </td>
+            <td>
+              <div style="font-weight:700;">${m.selection_label}</div>
+              <div class="ev-sub">${m.market_label}</div>
+            </td>
+            <td class="num">
+              <div class="mono-main">${fmtOdds(sharpRaw)}</div>
+              <div class="mono-sub">Vig ${a.vigPct.toFixed(2)}%</div>
+            </td>
+            <td class="num">
+              <div class="mono-main fair-col">${fmtOdds(a.fairOdds)}</div>
+              <div class="mono-sub">${(a.fairProb * 100).toFixed(2)}%</div>
+            </td>
+            <td class="num">
+              <div class="mono-main">${m.betfair_back ? fmtOdds(m.betfair_back) : "—"}</div>
+              <div class="mono-sub">${m.betfair_liq || "N/A"}</div>
+            </td>
+            <td class="num">
+              <div class="mono-main">${fmtOdds(m.clob_odds)}</div>
+              <div class="mono-sub">${m.clob_cents || "—"}</div>
+            </td>
+            <td class="num">
+              <div class="mono-main ${a.edgePct >= MIN_EDGE_PCT ? "target-col" : ""}">${fmtOdds(m.target_odds)}</div>
+              <div class="mono-sub">${m.target_provider}</div>
+            </td>
+            <td class="num">
+              <span class="edge-badge ${edgeCls}">${a.edgePct >= 0 ? "+" : ""}${a.edgePct.toFixed(2)}%</span>
+            </td>
+            <td class="num">
+              ${a.finalStake > 0 ? `<span class="stake-val">$${a.finalStake.toFixed(2)}</span>` : `<span style="color:var(--text-2)">—</span>`}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("tr[data-id]").forEach(tr => {
+        tr.addEventListener("click", () => {
+          appState.selectedId = tr.getAttribute("data-id");
+          renderMatrix();
+          renderInspector();
+        });
+      });
     }
 
-    function renderInspectorAndTicket() {
-      if (!marketsData.length) return;
-      const m = marketsData.find(item => item.id === state.selectedId) || marketsData[0];
-      state.selectedId = m.id;
-      const metrics = computeMetrics(m);
+    function renderInspector() {
+      const m = appState.markets.find(x => x.id === appState.selectedId) || appState.markets[0];
+      if (!m) return;
+      const a = analyzeMarket(m);
 
-      document.getElementById('inspLeague').textContent = m.league;
-      document.getElementById('inspWindow').textContent = m.window;
-      document.getElementById('inspMatchTitle').textContent = m.match;
-      document.getElementById('inspCanonical').textContent = m.canonicalId;
-      document.getElementById('inspVigBadge').textContent = `Vig: ${metrics.vigPct.toFixed(2)}% (${state.devigMethod.toUpperCase()})`;
-      document.getElementById('inspTraderNote').textContent = m.traderNote;
+      document.getElementById("insLeague").textContent = m.league.toUpperCase();
+      document.getElementById("insTiming").textContent = m.timing;
+      document.getElementById("insMatch").textContent = m.match_label;
+      document.getElementById("insCanon").textContent = m.canonical_id;
+      document.getElementById("insVigLabel").textContent = `Vig: ${a.vigPct.toFixed(2)}% (${appState.devigMethod.toUpperCase()})`;
 
-      const listEl = document.getElementById('inspOutcomesList');
-      listEl.innerHTML = '';
-      m.outcomes.forEach((o, idx) => {
-        const fairP = (metrics.fairProbs[idx] * 100).toFixed(2);
-        const fairO = formatOdds(metrics.fairOdds[idx]);
-        const row = document.createElement('div');
-        row.className = `flex items-center justify-between px-2.5 py-1.5 rounded-lg border ${
-          o.isTarget
-            ? 'bg-sky-500/10 border-sky-500/30 text-white'
-            : 'bg-obsidian/70 border-slate-800/80 text-slate-400'
-        }`;
-        row.innerHTML = `
-          <span class="truncate pr-2">${o.label}</span>
-          <div class="flex items-center gap-3 shrink-0">
-            <span class="text-[11px] text-slate-500">Raw ${formatOdds(o.sharpOdds)}</span>
-            <span class="text-sky-400 font-semibold">${fairP}% (${fairO})</span>
+      // Devig breakdown bars
+      document.getElementById("devigBreakdown").innerHTML = m.outcomes.map((oc, i) => {
+        const p = a.probs[i];
+        const fo = 1 / p;
+        const pct = (p * 100).toFixed(2);
+        return `
+          <div class="prob-row ${i === m.selection_index ? "active-side" : ""}">
+            <div class="prob-fill" style="width:${Math.min(100, p * 100).toFixed(1)}%"></div>
+            <span>${oc.name}</span>
+            <span>
+              <span style="color:var(--text-2);margin-right:8px;">Raw ${oc.sharp_raw.toFixed(2)}</span>
+              <strong style="color:var(--cyan)">${pct}% (${fo.toFixed(2)})</strong>
+            </span>
           </div>
         `;
-        listEl.appendChild(row);
-      });
+      }).join("");
 
-      const allPts = [...m.steamHistorySharp, ...m.steamHistorySoft];
-      const minVal = Math.min(...allPts) - 0.02;
-      const maxVal = Math.max(...allPts) + 0.02;
-      const range = maxVal - minVal || 0.1;
+      // SVG Steam Chart
+      const svg = document.getElementById("steamChart");
+      const hf = m.history_fair || [a.fairOdds];
+      const ht = m.history_target || [m.target_odds];
+      const allV = [...hf, ...ht];
+      const minV = Math.min(...allV) - 0.03;
+      const maxV = Math.max(...allV) + 0.03;
+      const span = Math.max(0.05, maxV - minV);
+      const pts = (arr) => arr.map((v, i) => {
+        const x = arr.length === 1 ? 160 : 12 + (i / (arr.length - 1)) * 296;
+        const y = 72 - ((v - minV) / span) * 60;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
 
-      const toCoords = (arr) => arr.map((val, i) => {
-        const x = 10 + (i * (300 / Math.max(arr.length - 1, 1)));
-        const y = 75 - (((val - minVal) / range) * 60);
-        return [x, y];
-      });
+      const lastX = 308;
+      const lastFy = 72 - ((hf[hf.length - 1] - minV) / span) * 60;
+      const lastTy = 72 - ((ht[ht.length - 1] - minV) / span) * 60;
 
-      const sharpCoords = toCoords(m.steamHistorySharp);
-      const softCoords = toCoords(m.steamHistorySoft);
+      svg.innerHTML = `
+        <line x1="8" y1="22" x2="312" y2="22" stroke="#1e2d4a" stroke-dasharray="3,3" stroke-width="1"/>
+        <line x1="8" y1="54" x2="312" y2="54" stroke="#1e2d4a" stroke-dasharray="3,3" stroke-width="1"/>
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${pts(hf)}"/>
+        <polyline fill="none" stroke="#34d399" stroke-width="2.2" points="${pts(ht)}"/>
+        <circle cx="${lastX}" cy="${lastFy.toFixed(1)}" r="3.5" fill="#38bdf8"/>
+        <circle cx="${lastX}" cy="${lastTy.toFixed(1)}" r="3.5" fill="#34d399"/>
+      `;
 
-      const toPath = (coords) => coords.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(' ');
-      document.getElementById('sharpLinePath').setAttribute('d', toPath(sharpCoords));
-      document.getElementById('softLinePath').setAttribute('d', toPath(softCoords));
+      document.getElementById("insNote").textContent = m.trader_note || "";
 
-      const lastSharp = sharpCoords[sharpCoords.length - 1];
-      const lastSoft = softCoords[softCoords.length - 1];
-      document.getElementById('sharpEndDot').setAttribute('cx', lastSharp[0]);
-      document.getElementById('sharpEndDot').setAttribute('cy', lastSharp[1]);
-      document.getElementById('softEndDot').setAttribute('cx', lastSoft[0]);
-      document.getElementById('softEndDot').setAttribute('cy', lastSoft[1]);
+      // Ticket
+      const qual = a.edgePct >= MIN_EDGE_PCT;
+      const qBadge = document.getElementById("ticketQualBadge");
+      qBadge.textContent = qual ? "+EV QUALIFIED" : "PASS (< 2.5% EDGE)";
+      qBadge.className = qual ? "tag live" : "tag";
 
-      const isQualified = metrics.edgePct >= 2.5;
-      const pill = document.getElementById('ticketStatusPill');
-      pill.textContent = isQualified ? '+EV QUALIFIED' : 'BELOW 2.5% THRESHOLD';
-      pill.className = isQualified
-        ? 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-        : 'text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30';
+      document.getElementById("tProvider").textContent = m.target_provider;
+      document.getElementById("tPrice").textContent = fmtOddsDual(m.target_odds);
+      document.getElementById("tProb").textContent = `${(a.fairProb * 100).toFixed(2)}%`;
+      const edgeEl = document.getElementById("tEdge");
+      edgeEl.textContent = `${a.edgePct >= 0 ? "+" : ""}${a.edgePct.toFixed(2)}%`;
+      edgeEl.style.color = qual ? "var(--green-bright)" : a.edgePct >= 0 ? "var(--amber)" : "#f87171";
 
-      document.getElementById('ticketProvider').textContent = m.targetProvider;
-      document.getElementById('ticketOdds').textContent = `${m.targetOdds.toFixed(2)} (${m.targetOdds >= 2 ? '+' + Math.round((m.targetOdds - 1) * 100) : '-' + Math.round(100 / Math.max(m.targetOdds - 1, 0.01))})`;
-      document.getElementById('ticketFairProb').textContent = `${(metrics.fairProb * 100).toFixed(2)}%`;
-
-      const edgeEl = document.getElementById('ticketEdge');
-      edgeEl.textContent = `${metrics.edgePct >= 0 ? '+' : ''}${metrics.edgePct.toFixed(2)}%`;
-      edgeEl.className = `font-bold text-sm mt-0.5 block ${isQualified ? 'text-emerald-400' : 'text-rose-400'}`;
-
-      document.getElementById('ticketFullKelly').textContent = `${metrics.fullKellyPct.toFixed(2)}%`;
-      document.getElementById('ticketRawStake').textContent = `$${metrics.rawStake.toFixed(2)}`;
-      document.getElementById('ticketCapNote').textContent = `Cap: $${metrics.maxDollarCap.toFixed(2)}`;
-      document.getElementById('ticketFinalStake').textContent = isQualified ? `$${metrics.finalStake.toFixed(2)}` : '$0.00 (NO BET)';
-      document.getElementById('ticketFinalStake').className = `text-lg font-bold tabular-nums ${isQualified ? 'text-emerald-400' : 'text-slate-500'}`;
-
-      const execBtn = document.getElementById('executeTradeBtn');
-      execBtn.disabled = !isQualified;
-      execBtn.className = isQualified
-        ? 'w-full py-2.5 px-4 rounded-lg font-mono font-bold text-xs tracking-wider uppercase bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emerald-500/10 cursor-pointer'
-        : 'w-full py-2.5 px-4 rounded-lg font-mono font-bold text-xs tracking-wider uppercase bg-slate-800 text-slate-500 cursor-not-allowed';
+      document.getElementById("tFullKelly").textContent = `${(a.fullKelly * 100).toFixed(2)}%`;
+      document.getElementById("tRawStake").textContent = `$${a.rawFracStake.toFixed(2)}`;
+      document.getElementById("tCapLabel").textContent = `Cap: $${a.maxCap.toFixed(2)}`;
+      document.getElementById("tFinalStake").textContent = `$${a.finalStake.toFixed(2)}`;
     }
 
     function renderBlotter() {
-      const tbody = document.getElementById('blotterBody');
-      tbody.innerHTML = '';
-      document.getElementById('blotterCount').textContent = blotterRecords.length;
-
-      let clvSum = 0;
-      blotterRecords.forEach(rec => {
-        const clvPct = ((rec.entryOdds / rec.sharpFair) - 1) * 100;
-        clvSum += clvPct;
-        const estEvDollar = rec.stake * (clvPct / 100);
-
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-800/30';
-        tr.innerHTML = `
-          <td class="py-2 px-3 text-slate-400 text-[11px]">${rec.ts}</td>
-          <td class="py-2 px-3 text-slate-200 font-sans font-medium">${rec.match}</td>
-          <td class="py-2 px-3 text-slate-400">${rec.venue}</td>
-          <td class="py-2 px-3 text-right text-amber-300 font-semibold">${formatOdds(rec.entryOdds)}</td>
-          <td class="py-2 px-3 text-right text-sky-400">${formatOdds(rec.sharpFair)}</td>
-          <td class="py-2 px-3 text-right font-bold ${clvPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
-            ${clvPct >= 0 ? '+' : ''}${clvPct.toFixed(2)}%
-          </td>
-          <td class="py-2 px-3 text-right text-slate-200">$${Number(rec.stake).toFixed(2)}</td>
-          <td class="py-2 px-3 text-right text-emerald-400">+$${estEvDollar.toFixed(2)}</td>
+      document.getElementById("blotterCount").textContent = String(appState.blotter.length);
+      const tbody = document.getElementById("blotterBody");
+      if (!appState.blotter.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--text-2);padding:18px;font-family:var(--mono);">No trades logged yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = appState.blotter.map(t => {
+        const clv = Number(t.clv_pct || 0);
+        const ev = Number(t.est_ev_usd || 0);
+        return `
+          <tr>
+            <td style="font-family:var(--mono);font-size:11px;color:var(--text-2);">${t.timestamp}</td>
+            <td><strong>${t.match_label}</strong><div class="ev-sub">${t.selection}</div></td>
+            <td style="font-family:var(--mono);font-size:11.5px;">${t.venue}</td>
+            <td class="num mono-main">${fmtOdds(Number(t.entry_odds))}</td>
+            <td class="num mono-main fair-col">${fmtOdds(Number(t.closing_fair_odds))}</td>
+            <td class="num"><span class="edge-badge ${clv >= 0 ? "edge-pos" : "edge-neg"}">${clv >= 0 ? "+" : ""}${clv.toFixed(2)}%</span></td>
+            <td class="num mono-main">$${Number(t.stake).toFixed(2)}</td>
+            <td class="num mono-main" style="color:${ev >= 0 ? "var(--green-bright)" : "#f87171"}">${ev >= 0 ? "+" : ""}$${ev.toFixed(2)}</td>
+            <td class="num"><button class="del-btn" data-del="${t.id}">DEL</button></td>
+          </tr>
         `;
-        tbody.appendChild(tr);
-      });
+      }).join("");
 
-      const avgClv = blotterRecords.length ? clvSum / blotterRecords.length : 0;
-      document.getElementById('kpiAvgClv').textContent = `${avgClv >= 0 ? '+' : ''}${avgClv.toFixed(2)}%`;
+      tbody.querySelectorAll("button[data-del]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-del");
+          try {
+            await fetch(`${API_BASE}/api/blotter/${id}`, { method: "DELETE" });
+            showToast(`Removed trade #${id} from blotter.db`);
+          } catch (e) {
+            showToast("Failed to delete trade.");
+          }
+        });
+      });
     }
 
-    function appendIngestionLog(msg) {
-      const container = document.getElementById('viewLogs');
-      const now = new Date().toISOString().replace('T', ' ').slice(0, 23);
-      const line = document.createElement('div');
-      line.innerHTML = `<span class="text-slate-500">[${now}]</span> ${msg}`;
-      container.prepend(line);
-      if (container.children.length > 30) {
-        container.removeChild(container.lastChild);
-      }
+    function renderLogs() {
+      const pane = document.getElementById("logsPane");
+      pane.innerHTML = (appState.logs || []).map(l => `
+        <div class="log-item">
+          <span class="log-ts">${l.ts}</span>
+          <span class="log-tag ${l.tag}">[${l.tag}]</span>
+          <span>${l.message}</span>
+        </div>
+      `).join("");
     }
 
     function renderAll() {
-      renderTable();
-      renderInspectorAndTicket();
+      renderHeaderBadges();
+      renderKpis();
+      renderMatrix();
+      renderInspector();
       renderBlotter();
+      renderLogs();
     }
 
     // =========================================================================
-    // 4. FASTAPI WEBSOCKET + SQLITE BRIDGE (With Standalone Fallback)
+    // 6. EVENT LISTENERS
     // =========================================================================
-    async function initBackendBridge() {
-      const isLocalHttp =
-        (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
-        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    document.getElementById("syncBtn").addEventListener("click", triggerManualSync);
 
-      if (!isLocalHttp) return;
+    document.getElementById("bankrollInput").addEventListener("input", (e) => {
+      appState.bankroll = Math.max(50, Number(e.target.value) || 1000);
+      renderAll();
+    });
 
-      try {
-        const health = await fetch('/api/health');
-        if (!health.ok) return;
-        const info = await health.json();
-        state.backendConnected = true;
+    document.getElementById("kellySelect").addEventListener("change", (e) => {
+      const [mult, cap] = e.target.value.split("|").map(Number);
+      appState.kellyMult = mult;
+      appState.capPct = cap;
+      renderAll();
+    });
 
-        document.getElementById('feedModeBadge').textContent = `FASTAPI: ${info.mode}`;
-        document.getElementById('storageBadge').textContent = 'SQLite (blotter.db) Synced';
+    document.getElementById("devigSelect").addEventListener("change", (e) => {
+      appState.devigMethod = e.target.value;
+      renderAll();
+    });
 
-        // Load persisted trades from SQLite
-        const tradesRes = await fetch('/api/trades');
-        if (tradesRes.ok) {
-          const data = await tradesRes.json();
-          blotterRecords = data.trades;
-          renderBlotter();
-        }
+    document.getElementById("fmtDec").addEventListener("click", () => {
+      appState.oddsFmt = "DEC";
+      document.getElementById("fmtDec").classList.add("active");
+      document.getElementById("fmtUsa").classList.remove("active");
+      renderAll();
+    });
 
-        // Open WebSocket stream to FastAPI
-        const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const ws = new WebSocket(`${wsProto}//${window.location.host}/ws/odds`);
+    document.getElementById("fmtUsa").addEventListener("click", () => {
+      appState.oddsFmt = "USA";
+      document.getElementById("fmtUsa").classList.add("active");
+      document.getElementById("fmtDec").classList.remove("active");
+      renderAll();
+    });
 
-        ws.onmessage = (event) => {
-          if (!state.streamActive) return;
-          const payload = JSON.parse(event.data);
-          if (payload.markets && payload.markets.length) {
-            marketsData = payload.markets;
-          }
-          if (payload.updated_id && payload.delta) {
-            state.lastTickDelta = { [payload.updated_id]: payload.delta };
-          }
-          if (payload.rtt_ms) {
-            document.getElementById('latencyBadge').textContent = `RTT: ${payload.rtt_ms}ms`;
-          }
-          if (payload.log) {
-            appendIngestionLog(`<span class="text-sky-400">${payload.log}</span>`);
-          }
-          renderTable();
-          renderInspectorAndTicket();
-        };
+    document.getElementById("roundCheck").addEventListener("change", (e) => {
+      appState.roundStake = e.target.checked;
+      renderAll();
+    });
 
-        ws.onclose = () => {
-          state.backendConnected = false;
-          document.getElementById('feedModeBadge').textContent = 'WS: RECONNECTING...';
-        };
-      } catch (_err) {
-        // Silently stay in standalone simulation mode
-      }
-    }
-
-    // =========================================================================
-    // 5. UI EVENT LISTENERS & STANDALONE FALLBACK TICKER
-    // =========================================================================
-    document.getElementById('bankrollInput').addEventListener('input', (e) => {
-      const val = parseFloat(e.target.value);
-      if (!isNaN(val) && val > 0) {
-        state.bankroll = val;
-        renderAll();
+    document.getElementById("ticksBtn").addEventListener("click", () => {
+      appState.liveTicks = !appState.liveTicks;
+      renderHeaderBadges();
+      if (appState.ws && appState.ws.readyState === WebSocket.OPEN) {
+        appState.ws.send(JSON.stringify({ type: "toggle_ticks", enabled: appState.liveTicks }));
       }
     });
 
-    document.getElementById('kellySelect').addEventListener('change', (e) => {
-      state.kellyFraction = parseFloat(e.target.value);
-      renderAll();
-    });
-
-    document.getElementById('devigSelect').addEventListener('change', (e) => {
-      state.devigMethod = e.target.value;
-      renderAll();
-    });
-
-    document.getElementById('roundStakeCheck').addEventListener('change', (e) => {
-      state.roundStakes = e.target.checked;
-      renderAll();
-    });
-
-    document.getElementById('btnDecimal').addEventListener('click', () => {
-      state.oddsFormat = 'DEC';
-      document.getElementById('btnDecimal').className = 'px-2 py-0.5 rounded-md bg-slate-800 text-white font-semibold transition';
-      document.getElementById('btnAmerican').className = 'px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition';
-      renderAll();
-    });
-
-    document.getElementById('btnAmerican').addEventListener('click', () => {
-      state.oddsFormat = 'USA';
-      document.getElementById('btnAmerican').className = 'px-2 py-0.5 rounded-md bg-slate-800 text-white font-semibold transition';
-      document.getElementById('btnDecimal').className = 'px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition';
-      renderAll();
-    });
-
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.filter = btn.dataset.filter;
-        document.querySelectorAll('.filter-btn').forEach(b => {
-          b.className = 'filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400 border border-slate-800 hover:text-white';
-        });
-        btn.className = 'filter-btn px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 font-semibold';
-        renderTable();
+    document.getElementById("filterPills").querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        appState.filter = btn.getAttribute("data-filter");
+        document.getElementById("filterPills").querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderMatrix();
       });
     });
 
-    document.getElementById('tabBlotter').addEventListener('click', () => {
-      document.getElementById('viewBlotter').classList.remove('hidden');
-      document.getElementById('viewLogs').classList.add('hidden');
-      document.getElementById('tabBlotter').className = 'px-2.5 py-1 rounded-md bg-slate-800 text-white font-semibold';
-      document.getElementById('tabLogs').className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-white';
+    document.getElementById("tabBlotter").addEventListener("click", () => {
+      document.getElementById("tabBlotter").classList.add("active");
+      document.getElementById("tabLogs").classList.remove("active");
+      document.getElementById("blotterPane").style.display = "";
+      document.getElementById("logsPane").style.display = "none";
     });
 
-    document.getElementById('tabLogs').addEventListener('click', () => {
-      document.getElementById('viewLogs').classList.remove('hidden');
-      document.getElementById('viewBlotter').classList.add('hidden');
-      document.getElementById('tabLogs').className = 'px-2.5 py-1 rounded-md bg-slate-800 text-white font-semibold';
-      document.getElementById('tabBlotter').className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-white';
+    document.getElementById("tabLogs").addEventListener("click", () => {
+      document.getElementById("tabLogs").classList.add("active");
+      document.getElementById("tabBlotter").classList.remove("active");
+      document.getElementById("logsPane").style.display = "";
+      document.getElementById("blotterPane").style.display = "none";
     });
 
-    document.getElementById('executeTradeBtn').addEventListener('click', async () => {
-      const m = marketsData.find(item => item.id === state.selectedId);
-      const metrics = computeMetrics(m);
-      if (metrics.edgePct < 2.5) return;
-
-      const payload = {
-        canonicalId: m.canonicalId,
-        match: `${m.match} — ${m.selection}`,
-        venue: m.targetProvider,
-        entryOdds: m.targetOdds,
-        sharpFair: Number(metrics.fairDecOdds.toFixed(2)),
-        stake: metrics.finalStake,
-        status: 'OPEN'
-      };
-
-      if (state.backendConnected) {
-        try {
-          const res = await fetch('/api/trades', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (res.ok) {
-            const saved = await res.json();
-            blotterRecords.unshift(saved);
-          }
-        } catch (_err) {
-          blotterRecords.unshift({ ts: new Date().toISOString().replace('T', ' ').slice(0, 19), ...payload });
-        }
-      } else {
-        blotterRecords.unshift({ ts: new Date().toISOString().replace('T', ' ').slice(0, 19), ...payload });
-      }
-
-      renderBlotter();
-      appendIngestionLog(`<span class="text-emerald-400">[EXECUTION]</span> Logged ${m.selection} @ ${m.targetOdds.toFixed(2)} ($${metrics.finalStake.toFixed(2)}) | Edge: +${metrics.edgePct.toFixed(2)}%`);
-
-      const toast = document.getElementById('toastBanner');
-      toast.textContent = state.backendConnected
-        ? 'Signal saved to SQLite (blotter.db) for T-0 CLV audit.'
-        : 'Signal logged to local preview blotter.';
-      toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 3200);
-    });
-
-    document.getElementById('toggleStreamBtn').addEventListener('click', () => {
-      state.streamActive = !state.streamActive;
-      const btn = document.getElementById('toggleStreamBtn');
-      const dot = document.getElementById('streamDot');
-      const lbl = document.getElementById('streamLabel');
-      if (state.streamActive) {
-        btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
-        lbl.textContent = 'LIVE TICKS: ON';
-      } else {
-        btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700 hover:text-white transition';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
-        lbl.textContent = 'LIVE TICKS: PAUSED';
+    document.getElementById("logTradeBtn").addEventListener("click", async () => {
+      const m = appState.markets.find(x => x.id === appState.selectedId);
+      if (!m) return;
+      const a = analyzeMarket(m);
+      const stakeToLog = a.finalStake > 0 ? a.finalStake : Math.max(5, Math.round(appState.bankroll * 0.005));
+      try {
+        const res = await fetch(`${API_BASE}/api/blotter`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            canonical_id: m.canonical_id,
+            match_label: m.match_label,
+            selection: m.selection_label,
+            venue: m.target_provider,
+            entry_odds: m.target_odds,
+            sharp_fair_odds: Number(a.fairOdds.toFixed(2)),
+            stake: stakeToLog,
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showToast(`Logged $${stakeToLog.toFixed(2)} on ${m.selection_label} @ ${m.target_odds.toFixed(2)} to blotter.db`);
+      } catch (e) {
+        showToast(`Could not save to SQLite: ${e.message}`);
       }
     });
 
-    // Standalone client-side ticker (automatically pauses whenever FastAPI WS is connected)
-    setInterval(() => {
-      if (!state.streamActive || state.backendConnected || !marketsData.length) return;
-
-      const idx = Math.floor(Math.random() * marketsData.length);
-      const m = marketsData[idx];
-      const delta = (Math.random() > 0.5 ? 0.01 : -0.01);
-
-      if (Math.random() > 0.45) {
-        m.betfairBack = Number(Math.max(1.20, m.betfairBack + delta).toFixed(2));
-      } else {
-        m.targetOdds = Number(Math.max(1.20, m.targetOdds + delta).toFixed(2));
-      }
-
-      state.lastTickDelta = { [m.id]: delta > 0 ? 'up' : 'down' };
-      const rtt = Math.floor(11 + Math.random() * 9);
-      document.getElementById('latencyBadge').textContent = `RTT: ${rtt}ms`;
-
-      appendIngestionLog(
-        `<span class="text-sky-400">[LOCAL-SIM]</span> ${m.canonicalId} | target=${m.targetOdds.toFixed(2)} | exch_back=${m.betfairBack.toFixed(2)} | rtt=${rtt}ms`
-      );
-
-      renderTable();
-      if (m.id === state.selectedId) {
-        renderInspectorAndTicket();
-      }
-    }, 2600);
-
-    appendIngestionLog('<span class="text-emerald-400">[READY]</span> Quant terminal initialized. Checking for local FastAPI backend...');
-    renderAll();
-    initBackendBridge();
+    // Boot WebSocket bridge immediately
+    connectWebSocket();
   </script>
 </body>
 </html>
