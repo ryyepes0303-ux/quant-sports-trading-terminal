@@ -1,0 +1,10 @@
+---
+
+### 2. Switch Branch to `main` & Set Git Identity
+GitHub uses `main` as its default branch name. Run these commands so your local branch matches and Git knows who authored the commit:
+
+```bash
+git branch -m main
+git config --global init.defaultBranch main
+git config --global user.name "Rodrigo Yunda"
+git config --global user.email "ryyepes0303@gmail.com"
