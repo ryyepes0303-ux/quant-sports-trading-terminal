@@ -1,10 +1,23 @@
----
+### 2. `quant-sports-trading-terminal/README.md`
 
-### 2. Switch Branch to `main` & Set Git Identity
-GitHub uses `main` as its default branch name. Run these commands so your local branch matches and Git knows who authored the commit:
+```markdown
+# Quantitative Real-Time Analytics Terminal (`quant-sports-trading-terminal`)
 
+Event-driven **Python & FastAPI** backend architecture designed for real-time quantitative tracking, structured data ingestion, and automated analytics workflows.
+
+## Architecture & Core Focus
+- **FastAPI Backend:** Asynchronous REST API design for low-latency data ingestion and structured state exposure.
+- **Data Pipelines:** Clean input validation and modular processing flows ready for live event streams and analytical dashboards.
+- **Development Environment:** Built and tested in **Linux (Ubuntu WSL2)** with Git version control and VS Code.
+
+## Tech Stack
+`Python 3.10+` • `FastAPI` • `Uvicorn` • `Pandas / NumPy` • `Git / GitHub` • `Linux (Ubuntu WSL2)`
+
+## Quickstart (Linux / Ubuntu WSL2)
 ```bash
-git branch -m main
-git config --global init.defaultBranch main
-git config --global user.name "Rodrigo Yunda"
-git config --global user.email "ryyepes0303@gmail.com"
+git clone [https://github.com/ryyepes0303-ux/quant-sports-trading-terminal.git](https://github.com/ryyepes0303-ux/quant-sports-trading-terminal.git)
+cd quant-sports-trading-terminal
+python3 -m venv .venv
+source .venv/bin/activate
+pip install fastapi uvicorn
+uvicorn main:app --reload
